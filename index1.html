@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAEI — Перекрёстная оценка руководителей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF8;--card:#FFFFFF;--border:#E8E5E0;
+  --text:#1C1917;--muted:#78716C;--subtle:#A8A29E;
+  --accent:#6D28D9;--accent-light:#F5F3FF;--accent-mid:rgba(109,40,217,0.1);
+  --P:#DC2626;--P-bg:#FEF2F2;
+  --A:#2563EB;--A-bg:#EFF6FF;
+  --E:#7C3AED;--E-bg:#F5F3FF;
+  --I:#0D9488;--I-bg:#F0FDFA;
+  --radius:14px;
+  --font-display:'DM Serif Display',Georgia,serif;
+  --font-body:'DM Sans',-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',monospace;
+}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.wrap{max-width:700px;margin:0 auto;padding:32px 20px 60px}
+.badge{display:inline-block;font:700 11px/1 var(--font-mono);letter-spacing:.14em;color:var(--accent);background:var(--accent-mid);padding:5px 14px;border-radius:5px}
+.hero{text-align:center;padding:40px 0 32px}
+.hero h1{font:normal 30px/1.15 var(--font-display);margin:16px 0 12px}
+.hero p{font-size:15px;color:var(--muted);max-width:500px;margin:0 auto}
+label.field-label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
+input[type="text"],textarea{font:500 16px/1.4 var(--font-body);padding:12px 16px;border:2px solid var(--border);border-radius:11px;outline:none;width:100%;transition:border-color .2s;background:var(--card)}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px;font-size:14px}
+.btn-primary{font:700 16px/1 var(--font-body);padding:15px 32px;background:var(--accent);color:#fff;border:none;border-radius:11px;cursor:pointer;transition:transform .12s,box-shadow .2s;width:100%}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(109,40,217,.25)}
+.btn-primary:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+.btn-outline{font:600 14px/1 var(--font-body);padding:13px 24px;background:transparent;border:2px solid var(--border);border-radius:11px;cursor:pointer;color:var(--muted)}
+.btn-outline:hover{border-color:var(--subtle)}
+.btn-sm{font:600 13px/1 var(--font-body);padding:8px 16px;border-radius:8px;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--muted)}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{font:600 13px/1 var(--font-body);padding:8px 16px;border-radius:8px;cursor:pointer;border:1.5px solid #FECACA;background:transparent;color:var(--P)}
+
+/* ── SECTIONS ── */
+.section{margin-top:28px}
+.section-title{font:normal 20px/1.3 var(--font-display);margin-bottom:16px}
+
+/* ── COLLEAGUE TAGS ── */
+.colleague-input-row{display:flex;gap:8px;margin-bottom:12px}
+.colleague-input-row input{flex:1}
+.colleague-input-row button{flex-shrink:0;white-space:nowrap}
+.tag-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--accent-light);border:1.5px solid rgba(109,40,217,.15);border-radius:8px;font-size:13px;font-weight:600;color:var(--accent)}
+.tag .remove{cursor:pointer;opacity:.5;font-size:16px;line-height:1}
+.tag .remove:hover{opacity:1}
+
+/* ── EVAL CARD ── */
+.eval-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.eval-person{font:normal 22px/1.2 var(--font-display);color:var(--text)}
+.eval-counter{font:700 13px/1 var(--font-mono);color:var(--accent)}
+.progress-track{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:28px}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+.statement-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.statement-text{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:14px;color:var(--text)}
+.statement-hint{font-size:12px;color:var(--muted);margin-bottom:12px;font-style:italic}
+.rating-row{display:flex;align-items:center;gap:0;justify-content:space-between}
+.rating-label{font-size:12px;color:var(--subtle);font-weight:600;flex-shrink:0;width:80px}
+.rating-label.right{text-align:right}
+.rating-btns{display:flex;gap:6px;flex:1;justify-content:center}
+.rating-btn{width:44px;height:44px;border-radius:10px;border:2px solid var(--border);background:var(--card);font:700 16px/1 var(--font-mono);color:var(--muted);cursor:pointer;transition:all .15s}
+.rating-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.rating-btn.active{border-color:var(--accent);background:var(--accent);color:#fff}
+
+.comment-section{margin-top:8px;margin-bottom:20px}
+.nav-row{display:flex;gap:12px;margin-top:8px}
+.nav-row button{flex:1}
+
+/* ── RESULTS ── */
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.result-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.result-name{font:normal 20px/1.2 var(--font-display)}
+.result-code{font:800 18px/1 var(--font-mono);padding:6px 14px;border-radius:8px;letter-spacing:.08em}
+.bar-group{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-letter{font:700 14px/1 var(--font-mono);width:16px}
+.bar-track{flex:1;height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.bar-pct{font:600 13px/1 var(--font-body);color:var(--muted);min-width:40px;text-align:right}
+.result-desc{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5;padding-top:12px;border-top:1px solid var(--border)}
+.send-status{text-align:center;font-size:13px;margin-top:16px;font-weight:600}
+.send-status.ok{color:var(--I)}.send-status.err{color:var(--P)}
+.gap-section{margin-top:28px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+.gap-title{font:normal 18px/1.3 var(--font-display);margin-bottom:8px}
+.gap-text{font-size:14px;color:var(--text);line-height:1.6}
+
+@media(max-width:520px){
+  .hero h1{font-size:24px}
+  .rating-btn{width:38px;height:38px;font-size:14px}
+  .rating-label{width:60px;font-size:11px}
+  .eval-person{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  ВСТАВЬТЕ URL GOOGLE APPS SCRIPT ДЛЯ ПЕРЕКРЁСТНОЙ ОЦЕНКИ ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjKP5FgGsWkp6a_eBJ4xnXzwfxrUf7o_3rHnpzaIpjcCO15_UKlL72GVjA75kFS1fj/exec";
+
+const ROLES={
+  P:{name:"Producer",ru:"Производитель",color:"var(--P)",bg:"var(--P-bg)"},
+  A:{name:"Administrator",ru:"Администратор",color:"var(--A)",bg:"var(--A-bg)"},
+  E:{name:"Entrepreneur",ru:"Предприниматель",color:"var(--E)",bg:"var(--E-bg)"},
+  I:{name:"Integrator",ru:"Интегратор",color:"var(--I)",bg:"var(--I-bg)"}
+};
+
+// 16 поведенческих утверждений: 4 на каждую роль
+// Оцениваются по шкале 1–5
+const STATEMENTS=[
+  {text:"Фокусируется на конкретном результате и доведении задач до конца",role:"P"},
+  {text:"Работает больше других, лично включается в операционку",role:"P"},
+  {text:"Нетерпелив к долгим обсуждениям — хочет действовать",role:"P"},
+  {text:"Ориентируется на клиента и конечный продукт",role:"P"},
+
+  {text:"Следит за соблюдением правил, регламентов и сроков",role:"A"},
+  {text:"Системно подходит к задачам — планирует, документирует, контролирует",role:"A"},
+  {text:"Обращает внимание на детали и потенциальные риски",role:"A"},
+  {text:"Стремится к порядку и предсказуемости процессов",role:"A"},
+
+  {text:"Генерирует новые идеи и видит возможности там, где другие не замечают",role:"E"},
+  {text:"Легко меняет курс и адаптируется к новым обстоятельствам",role:"E"},
+  {text:"Мыслит стратегически, заглядывает далеко вперёд",role:"E"},
+  {text:"Готов рисковать и пробовать непроверенные подходы",role:"E"},
+
+  {text:"Умеет объединять людей и выстраивать доверие в команде",role:"I"},
+  {text:"Слушает других и учитывает разные точки зрения",role:"I"},
+  {text:"Сглаживает конфликты и находит компромиссы",role:"I"},
+  {text:"Заботится об атмосфере и вовлечённости в команде",role:"I"},
+];
+
+function shuffle(arr,seed){const a=[...arr];let s=seed;for(let i=a.length-1;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ── State ──
+let state={
+  screen:"start",
+  evaluator:"",
+  colleagues:["Андосова Виктория","Базаркин Константин","Кокотов Евгений","Гасов Никита","Спирин Антон","Козина Мария","Крицкий Станислав"],
+  colInput:"",
+  currentCol:0,
+  ratings:{},    // { colleagueName: { statementIndex: rating } }
+  comments:{},   // { colleagueName: "..." }
+  results:[],
+  sendStatus:"",
+  statementOrder:{}, // shuffled indices per colleague
+};
+
+function calcScores(ratings){
+  const totals={P:0,A:0,E:0,I:0};
+  const counts={P:0,A:0,E:0,I:0};
+  Object.entries(ratings).forEach(([idx,val])=>{
+    const role=STATEMENTS[parseInt(idx)].role;
+    totals[role]+=val;
+    counts[role]++;
+  });
+  const maxPerRole=20; // 4 statements * max 5
+  return{
+    P:Math.round((totals.P/maxPerRole)*100),
+    A:Math.round((totals.A/maxPerRole)*100),
+    E:Math.round((totals.E/maxPerRole)*100),
+    I:Math.round((totals.I/maxPerRole)*100),
+  };
+}
+function getCode(s){return["P","A","E","I"].map(r=>s[r]>=60?r:s[r]>=35?r.toLowerCase():"-").join("")}
+function getDom(s){const m=Math.max(...Object.values(s));return Object.keys(s).filter(k=>s[k]===m)}
+
+function getOrder(name){
+  if(!state.statementOrder[name]){
+    let seed=0;for(let i=0;i<name.length;i++)seed+=name.charCodeAt(i);
+    state.statementOrder[name]=shuffle(STATEMENTS.map((_,i)=>i),seed*13+7);
+  }
+  return state.statementOrder[name];
+}
+
+async function sendToSheets(results){
+  if(!SCRIPT_URL){state.sendStatus="no_url";return}
+  try{
+    const evaluations=results.map(r=>({
+      evaluator:state.evaluator,
+      subject:r.name,
+      scores:r.scores,
+      code:r.code,
+      dominant:r.dominant,
+      comment:state.comments[r.name]||""
+    }));
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({evaluations})});
+    state.sendStatus="ok";
+  }catch(e){state.sendStatus="err"}
+  render();
+}
+
+// ── DOM helpers ──
+function h(tag,attrs,...children){
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="onclick")el.addEventListener("click",v);
+    else if(k==="oninput")el.addEventListener("input",v);
+    else if(k==="onkeydown")el.addEventListener("keydown",v);
+    else if(k==="disabled")el.disabled=v;
+    else if(k==="className")el.className=v;
+    else if(k==="innerHTML")el.innerHTML=v;
+    else el.setAttribute(k,v);
+  });
+  children.flat().forEach(c=>{
+    if(c==null)return;
+    el.appendChild(typeof c==="string"?document.createTextNode(c):c);
+  });
+  return el;
+}
+
+// ── Screens ──
+function renderStart(){
+  const app=document.getElementById("app");app.innerHTML="";
+
+  app.appendChild(h("div",{className:"hero"},
+    h("div",{className:"badge"},"МЕТОДОЛОГИЯ АДИЗЕСА"),
+    h("h1",null,"Перекрёстная оценка руководителей"),
+    h("p",null,"Оцените управленческий стиль ваших коллег по 16 поведенческим индикаторам. Результаты формируют PAEI-профиль каждого руководителя глазами команды.")
+  ));
+
+  // Evaluator name
+  const sec1=h("div",{className:"section"});
+  sec1.appendChild(h("label",{className:"field-label"},"Ваше имя и фамилия"));
+  const updateStartBtn=()=>{
+    const ok=state.evaluator.trim()&&state.colleagues.length>0;
+    if(startBtn){startBtn.disabled=!ok}
+  };
+  const evalInput=h("input",{type:"text",placeholder:"Кто проводит оценку?",value:state.evaluator,oninput:function(){state.evaluator=this.value;updateStartBtn()}});
+  sec1.appendChild(evalInput);
+  app.appendChild(sec1);
+
+  // Colleagues
+  const sec2=h("div",{className:"section"});
+  sec2.appendChild(h("h2",{className:"section-title"},"Кого оцениваете?"));
+
+  const addColleague=()=>{
+    const v=colInp.value.trim();
+    if(v&&!state.colleagues.includes(v)){
+      state.colleagues.push(v);
+      colInp.value="";
+      render();
+    }
+  };
+  const colInp=h("input",{type:"text",placeholder:"Имя и фамилия коллеги",onkeydown:function(e){if(e.key==="Enter")addColleague()}});
+  const addBtn=h("button",{className:"btn-sm",onclick:addColleague},"+ Добавить");
+  sec2.appendChild(h("div",{className:"colleague-input-row"},colInp,addBtn));
+
+  if(state.colleagues.length>0){
+    const tagList=h("div",{className:"tag-list"});
+    state.colleagues.forEach((name,i)=>{
+      const rm=h("span",{className:"remove",onclick:()=>{state.colleagues.splice(i,1);render()}},"×");
+      tagList.appendChild(h("span",{className:"tag"},name,rm));
+    });
+    sec2.appendChild(tagList);
+  }
+  app.appendChild(sec2);
+
+  // Start
+  const canStart=state.evaluator.trim()&&state.colleagues.length>0;
+  const startBtn=h("button",{className:"btn-primary",disabled:!canStart,onclick:()=>{
+    state.currentCol=0;
+    state.screen="eval";
+    state.colleagues.forEach(name=>{
+      if(!state.ratings[name])state.ratings[name]={};
+      if(!state.comments[name])state.comments[name]="";
+    });
+    render();
+  }},state.colleagues.length>0?"Начать оценку ("+state.colleagues.length+" чел.) →":"Добавьте коллег для оценки");
+  const sec3=h("div",{className:"section"});
+  sec3.appendChild(startBtn);
+  app.appendChild(sec3);
+}
+
+function renderEval(){
+  const app=document.getElementById("app");app.innerHTML="";
+  const name=state.colleagues[state.currentCol];
+  const order=getOrder(name);
+  const ratings=state.ratings[name];
+
+  // Header
+  app.appendChild(h("div",{className:"eval-header"},
+    h("div",{className:"eval-person"},name),
+    h("div",{className:"eval-counter"},(state.currentCol+1)+" из "+state.colleagues.length)
+  ));
+  const answered=Object.keys(ratings).length;
+  app.appendChild(h("div",{className:"progress-track"},h("div",{className:"progress-fill",id:"eval-progress",style:"width:"+(answered/STATEMENTS.length*100)+"%"})));
+
+  // Statements (shuffled per colleague)
+  order.forEach(idx=>{
+    const st=STATEMENTS[idx];
+    const card=h("div",{className:"statement-card"});
+    card.setAttribute("data-idx",idx);
+    card.appendChild(h("div",{className:"statement-text"},st.text));
+
+    const row=h("div",{className:"rating-row"});
+    row.appendChild(h("span",{className:"rating-label"},"Совсем нет"));
+    const btns=h("div",{className:"rating-btns"});
+    for(let v=1;v<=5;v++){
+      const active=ratings[idx]===v;
+      const btn=h("button",{
+        className:"rating-btn"+(active?" active":""),
+      },String(v));
+      btn.addEventListener("click",function(e){
+        e.preventDefault();
+        state.ratings[name][idx]=v;
+        // Update only this card's buttons
+        btns.querySelectorAll(".rating-btn").forEach((b,bi)=>{
+          b.classList.toggle("active",bi+1===v);
+        });
+        // Update progress bar
+        const answered=Object.keys(state.ratings[name]).length;
+        const pf=document.getElementById("eval-progress");
+        if(pf)pf.style.width=(answered/STATEMENTS.length*100)+"%";
+        // Update nav button
+        const allDone=answered>=STATEMENTS.length;
+        const navBtn=document.getElementById("eval-nav-next");
+        if(navBtn){navBtn.disabled=!allDone;navBtn.textContent=allDone?(state.currentCol>=state.colleagues.length-1?"Завершить оценку ✓":"Далее →"):"Ответьте на все вопросы"}
+      });
+      btns.appendChild(btn);
+    }
+    row.appendChild(btns);
+    row.appendChild(h("span",{className:"rating-label right"},"Полностью"));
+    card.appendChild(row);
+    app.appendChild(card);
+  });
+
+  // Comment
+  const cmtSec=h("div",{className:"comment-section"});
+  cmtSec.appendChild(h("label",{className:"field-label"},"Комментарий (необязательно)"));
+  const ta=h("textarea",{placeholder:"Что ещё важно отметить про этого руководителя?",oninput:function(){state.comments[name]=this.value}});
+  ta.value=state.comments[name]||"";
+  cmtSec.appendChild(ta);
+  app.appendChild(cmtSec);
+
+  // Navigation
+  const allAnswered=Object.keys(ratings).length>=STATEMENTS.length;
+  const isLast=state.currentCol>=state.colleagues.length-1;
+  const nav=h("div",{className:"nav-row"});
+
+  if(state.currentCol>0){
+    nav.appendChild(h("button",{className:"btn-outline",onclick:()=>{state.currentCol--;render();window.scrollTo({top:0,behavior:"smooth"})}},"← Назад"));
+  }
+
+  if(isLast){
+    const finBtn=h("button",{className:"btn-primary",id:"eval-nav-next",disabled:!allAnswered,onclick:()=>{
+      state.results=state.colleagues.map(n=>{
+        const sc=calcScores(state.ratings[n]);
+        return{name:n,scores:sc,code:getCode(sc),dominant:getDom(sc)};
+      });
+      sendToSheets(state.results);
+      const hist=JSON.parse(localStorage.getItem("paei_cross")||"[]");
+      state.results.forEach(r=>{
+        hist.push({evaluator:state.evaluator,subject:r.name,scores:r.scores,code:r.code,dominant:r.dominant,comment:state.comments[r.name]||"",date:new Date().toISOString()});
+      });
+      localStorage.setItem("paei_cross",JSON.stringify(hist));
+      state.screen="results";
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }},allAnswered?"Завершить оценку ✓":"Ответьте на все вопросы");
+    nav.appendChild(finBtn);
+  }else{
+    const nextBtn=h("button",{className:"btn-primary",id:"eval-nav-next",disabled:!allAnswered,onclick:()=>{state.currentCol++;render();window.scrollTo({top:0,behavior:"smooth"})}},allAnswered?"Далее →":"Ответьте на все вопросы");
+    nav.appendChild(nextBtn);
+  }
+  app.appendChild(nav);
+}
+
+function renderResults(){
+  const app=document.getElementById("app");app.innerHTML="";
+  const colors={P:"var(--P)",A:"var(--A)",E:"var(--E)",I:"var(--I)"};
+  const bgs={P:"var(--P-bg)",A:"var(--A-bg)",E:"var(--E-bg)",I:"var(--I-bg)"};
+
+  app.appendChild(h("div",{className:"hero",style:"padding-bottom:20px"},
+    h("div",{className:"badge"},"РЕЗУЛЬТАТЫ"),
+    h("h1",null,"Оценка от "+state.evaluator),
+    h("p",null,"PAEI-профили коллег по результатам перекрёстной оценки")
+  ));
+
+  state.results.forEach(r=>{
+    const dom=r.dominant[0]||"P";
+    const card=h("div",{className:"result-card"});
+    card.appendChild(h("div",{className:"result-top"},
+      h("span",{className:"result-name"},r.name),
+      h("span",{className:"result-code",style:"background:"+bgs[dom]+";color:"+colors[dom]},r.code)
+    ));
+    const bars=h("div",{className:"bar-group"});
+    ["P","A","E","I"].forEach(role=>{
+      bars.appendChild(h("div",{className:"bar-row"},
+        h("span",{className:"bar-letter",style:"color:"+colors[role]},role),
+        h("div",{className:"bar-track"},h("div",{className:"bar-fill",style:"width:"+r.scores[role]+"%;background:"+colors[role]})),
+        h("span",{className:"bar-pct"},r.scores[role]+"%")
+      ));
+    });
+    card.appendChild(bars);
+
+    // Dominant role description
+    const domRole=ROLES[dom];
+    card.appendChild(h("div",{className:"result-desc",innerHTML:
+      "<strong>Доминирующая роль — "+domRole.name+" ("+domRole.ru+")</strong><br>"+
+      "Код <strong>"+r.code+"</strong>: заглавная буква — выраженная роль (≥60%), строчная — умеренная (35–59%), прочерк — слабая (<35%)."
+    }));
+
+    if(state.comments[r.name]){
+      card.appendChild(h("div",{className:"result-desc",style:"border-top:none;padding-top:4px"},
+        h("strong",null,"Комментарий: "),state.comments[r.name]
+      ));
+    }
+    app.appendChild(card);
+  });
+
+  // Gap analysis hint
+  app.appendChild(h("div",{className:"gap-section"},
+    h("div",{className:"gap-title"},"Что дальше?"),
+    h("div",{className:"gap-text",innerHTML:
+      "Сравните эти результаты с самооценкой каждого руководителя (тест PAEI). "+
+      "Разрыв между самооценкой и внешней оценкой — самое ценное:<br><br>"+
+      "• <strong>Самооценка выше внешней</strong> — возможное «слепое пятно»: человек переоценивает свою роль<br>"+
+      "• <strong>Самооценка ниже внешней</strong> — скрытый потенциал: коллеги видят силу, которую человек не осознаёт<br>"+
+      "• <strong>Совпадение</strong> — адекватное самовосприятие, сильная осознанность<br><br>"+
+      "Используйте эти данные для построения комплементарной команды по методологии Адизеса."
+    })
+  ));
+
+  // Send status
+  if(state.sendStatus==="ok")app.appendChild(h("div",{className:"send-status ok"},"✓ Результаты отправлены в таблицу"));
+  else if(state.sendStatus==="err")app.appendChild(h("div",{className:"send-status err"},"✗ Не удалось отправить — результаты сохранены локально"));
+  else if(state.sendStatus==="no_url")app.appendChild(h("div",{className:"send-status err"},"URL Google Apps Script не настроен — результаты сохранены локально"));
+
+  const btnRow=h("div",{className:"nav-row",style:"margin-top:20px"});
+  btnRow.appendChild(h("button",{className:"btn-primary",onclick:()=>{
+    state={screen:"start",evaluator:"",colleagues:["Андосова Виктория","Базаркин Константин","Кокотов Евгений","Гасов Никита","Спирин Антон","Козина Мария","Крицкий Станислав"],colInput:"",currentCol:0,ratings:{},comments:{},results:[],sendStatus:"",statementOrder:{}};
+    render();
+  }},"Новая оценка"));
+  app.appendChild(btnRow);
+}
+
+function render(){
+  if(state.screen==="start")renderStart();
+  else if(state.screen==="eval")renderEval();
+  else if(state.screen==="results")renderResults();
+}
+
+render();
+</script>
+</body>
+</html>
