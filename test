@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAEI — Диагностика управленческого стиля</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF8;--card:#FFFFFF;--border:#E8E5E0;
+  --text:#1C1917;--muted:#78716C;--subtle:#A8A29E;
+  --accent:#C2410C;--accent-light:#FFF7ED;--accent-mid:rgba(194,65,12,0.1);
+  --P:#DC2626;--P-bg:#FEF2F2;
+  --A:#2563EB;--A-bg:#EFF6FF;
+  --E:#7C3AED;--E-bg:#F5F3FF;
+  --I:#0D9488;--I-bg:#F0FDFA;
+  --radius:14px;--shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+  --font-display:'DM Serif Display',Georgia,serif;
+  --font-body:'DM Sans',-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',monospace;
+}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.wrap{max-width:660px;margin:0 auto;padding:32px 20px 60px}
+
+/* ── BADGE ── */
+.badge{display:inline-block;font:700 11px/1 var(--font-mono);letter-spacing:.14em;color:var(--accent);background:var(--accent-mid);padding:5px 14px;border-radius:5px}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:48px 0 40px}
+.hero h1{font:normal 34px/1.15 var(--font-display);margin:18px 0 14px;color:var(--text)}
+.hero p{font-size:15px;color:var(--muted);max-width:460px;margin:0 auto 28px}
+.role-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.role-chip{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700}
+.role-chip.P{background:var(--P-bg);color:var(--P)}.role-chip.A{background:var(--A-bg);color:var(--A)}
+.role-chip.E{background:var(--E-bg);color:var(--E)}.role-chip.I{background:var(--I-bg);color:var(--I)}
+
+/* ── FORM ── */
+.start-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.start-form label{font-size:13px;font-weight:700;color:var(--text)}
+.start-form input{font:500 16px/1 var(--font-body);padding:13px 16px;border:2px solid var(--border);border-radius:11px;outline:none;transition:border-color .2s;background:var(--card)}
+.start-form input:focus{border-color:var(--accent)}
+.btn-primary{font:700 16px/1 var(--font-body);padding:15px 32px;background:var(--accent);color:#fff;border:none;border-radius:11px;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(194,65,12,.25)}
+.btn-primary:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+.btn-outline{font:600 14px/1 var(--font-body);padding:13px 24px;background:transparent;border:2px solid var(--border);border-radius:11px;cursor:pointer;color:var(--muted);transition:border-color .2s}
+.btn-outline:hover{border-color:var(--subtle)}
+.btn-danger{font:600 13px/1 var(--font-body);padding:10px;background:transparent;border:1.5px solid #FECACA;border-radius:8px;cursor:pointer;color:var(--P);width:100%;margin-top:16px}
+
+/* ── PROGRESS ── */
+.q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.q-counter{font:700 13px/1 var(--font-mono);color:var(--accent)}
+.q-name{font-size:13px;color:var(--muted);font-weight:600}
+.progress-track{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+/* ── QUESTION ── */
+.question-area{margin-top:36px;transition:opacity .25s,transform .25s}
+.question-area.fade-out{opacity:0;transform:translateY(10px)}
+.question-text{font:normal 22px/1.35 var(--font-display);margin-bottom:24px;color:var(--text)}
+.options{display:flex;flex-direction:column;gap:10px}
+.option-btn{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;text-align:left;font:400 15px/1.5 var(--font-body);color:var(--text);transition:border-color .15s,background .15s,transform .1s}
+.option-btn:hover{border-color:var(--accent);background:var(--accent-light);transform:translateX(3px)}
+.option-letter{flex-shrink:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--bg);font:800 12px/1 var(--font-mono);color:var(--muted)}
+.option-btn:hover .option-letter{background:var(--accent-mid);color:var(--accent)}
+
+/* ── RESULTS ── */
+.result-header{text-align:center;margin-bottom:24px}
+.result-header h2{font:normal 26px/1.2 var(--font-display);margin:8px 0 14px}
+.big-code{display:inline-block;font:900 36px/1 var(--font-mono);padding:10px 28px;border-radius:14px;letter-spacing:.12em}
+.radar-wrap{display:flex;justify-content:center;margin:20px 0 28px}
+.radar-wrap svg{max-width:300px;width:100%}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.score-card{padding:18px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);border-left:4px solid}
+.score-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.score-card-head span:last-child{font:800 22px/1 var(--font-mono)}
+.score-card .role-name{font-weight:700;font-size:13px;margin-bottom:1px}
+.score-card .role-name-ru{font-size:12px;color:var(--muted);margin-bottom:8px}
+.score-card .role-desc{font-size:13px;line-height:1.5}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:4px;margin-top:6px}
+.tag-risk{background:#FFFBEB;color:#B45309}
+.interp{padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:24px}
+.interp h3{font:normal 18px/1.3 var(--font-display);margin-bottom:6px}
+.interp p{font-size:14px;color:var(--text)}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap}
+.send-status{text-align:center;font-size:13px;margin-top:12px;font-weight:600}
+.send-status.ok{color:var(--I)}.send-status.err{color:var(--P)}
+
+/* ── HISTORY ── */
+.hist-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.hist-header h2{font:normal 22px/1.2 var(--font-display)}
+.hist-list{display:flex;flex-direction:column;gap:12px}
+.hist-card{padding:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+.hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hist-name{font-weight:700;font-size:15px;margin-right:8px}
+.hist-date{font-size:12px;color:var(--muted)}
+.hist-code{font:800 14px/1 var(--font-mono);padding:4px 10px;border-radius:6px;letter-spacing:.08em}
+.mini-scores{display:flex;flex-direction:column;gap:6px}
+.mini-score{display:flex;align-items:center;gap:8px}
+.mini-score .letter{font:700 13px/1 var(--font-mono);width:14px}
+.mini-bar{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.mini-pct{font:600 12px/1 var(--font-body);color:var(--muted);min-width:34px;text-align:right}
+.empty{text-align:center;color:var(--muted);padding:40px}
+
+@media(max-width:520px){
+  .hero h1{font-size:26px}.score-grid{grid-template-columns:1fr}
+  .big-code{font-size:28px}.question-text{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  ВСТАВЬТЕ СЮДА URL ВАШЕГО GOOGLE APPS SCRIPT              ║
+// ║  (см. инструкцию в файле google-apps-script.js)           ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQ3bsqRX4Fu2sd5o2JmQVKTko2e8hbhrWBRJ6x5mN4cCAGzPkIg2alNbbBstKHvpGr/exec";
+// Пример: "https://script.google.com/macros/s/AKfycbx.../exec"
+
+const ROLES = {
+  P:{name:"Producer",ru:"Производитель результата",icon:"⚡",
+    desc:"Ориентирован на результат и действие. Фокус на «что нужно сделать». Сильная сторона — доводить дела до конца. Риск — выгорание, микроменеджмент, нетерпимость к «разговорам».",
+    str:"Результативность, скорость, ориентация на клиента",risk:"Микроменеджмент, выгорание, нетерпимость к процессам"},
+  A:{name:"Administrator",ru:"Администратор",icon:"📐",
+    desc:"Ориентирован на порядок, систему и предсказуемость. Фокус на «как правильно». Сильная сторона — выстраивание процессов. Риск — бюрократизация, страх изменений.",
+    str:"Системность, контроль, снижение рисков",risk:"Бюрократия, сопротивление изменениям, формализм"},
+  E:{name:"Entrepreneur",ru:"Предприниматель",icon:"🚀",
+    desc:"Ориентирован на изменения, видение и возможности. Фокус на «что если». Сильная сторона — стратегическое мышление, креативность. Риск — хаос, смена приоритетов, невнимание к деталям.",
+    str:"Видение, креативность, стратегия",risk:"Хаос, непостоянство, игнорирование деталей"},
+  I:{name:"Integrator",ru:"Интегратор",icon:"🤝",
+    desc:"Ориентирован на людей, сплочённость и общие ценности. Фокус на «все ли вместе». Сильная сторона — объединять и мотивировать. Риск — избегание конфликтов, размытие ответственности.",
+    str:"Командообразование, эмпатия, культура",risk:"Конформизм, избегание конфликтов, медлительность решений"}
+};
+
+const QS = [
+  {q:"Вам поручили новый проект с жёстким дедлайном. Ваш первый шаг?",o:[
+    {t:"Сажусь и начинаю делать — потом разберёмся",r:"P"},
+    {t:"Составляю детальный план, определяю этапы и контрольные точки",r:"A"},
+    {t:"Ищу нестандартный подход — может, задачу можно решить иначе",r:"E"},
+    {t:"Собираю команду, чтобы обсудить, кто что берёт на себя",r:"I"}]},
+  {q:"На совещании коллега предлагает идею, которая вам кажется рискованной. Ваша реакция?",o:[
+    {t:"Говорю прямо: давайте лучше сфокусируемся на том, что точно работает",r:"P"},
+    {t:"Прошу просчитать риски, подготовить анализ и вернуться с данными",r:"A"},
+    {t:"Подхватываю и развиваю — риск может обернуться прорывом",r:"E"},
+    {t:"Спрашиваю мнение остальных, чтобы прийти к общему решению",r:"I"}]},
+  {q:"Ваш лучший сотрудник хочет уйти. Что вы делаете?",o:[
+    {t:"Выясняю, кто может подхватить его задачи, чтобы не встало",r:"P"},
+    {t:"Анализирую систему мотивации — почему процесс дал сбой",r:"A"},
+    {t:"Предлагаю новую роль или проект, который зажжёт его снова",r:"E"},
+    {t:"Сажусь с ним один на один, слушаю, что на самом деле не так",r:"I"}]},
+  {q:"Компания выросла вдвое за год. Что вас беспокоит в первую очередь?",o:[
+    {t:"Успеваем ли мы выполнять обязательства перед клиентами",r:"P"},
+    {t:"Не теряем ли мы контроль — нужны регламенты и структура",r:"A"},
+    {t:"Как использовать этот рост, чтобы выйти на новые рынки",r:"E"},
+    {t:"Не разрушается ли культура и командный дух",r:"I"}]},
+  {q:"Какой тип отчётов вы предпочитаете получать от подчинённых?",o:[
+    {t:"Короткий статус: сделано / не сделано / проблема",r:"P"},
+    {t:"Подробный отчёт по установленной форме с метриками",r:"A"},
+    {t:"Свободную форму с идеями, наблюдениями и предложениями",r:"E"},
+    {t:"Личный разговор — формальные отчёты мало что показывают",r:"I"}]},
+  {q:"Как вы принимаете решение о найме нового руководителя?",o:[
+    {t:"Главное — трек-рекорд и конкретные результаты",r:"P"},
+    {t:"Системность мышления, умение выстраивать процессы",r:"A"},
+    {t:"Стратегическое видение, амбиции, способность менять правила игры",r:"E"},
+    {t:"Способность объединять людей и строить доверие в команде",r:"I"}]},
+  {q:"Конкурент запустил агрессивную кампанию и отбирает клиентов. Ваши действия?",o:[
+    {t:"Усиливаю продажи, иду к клиентам лично, борюсь за каждого",r:"P"},
+    {t:"Анализирую, что именно предлагает конкурент, ищу слабые места",r:"A"},
+    {t:"Это сигнал — пора пересмотреть стратегию и предложить рынку новое",r:"E"},
+    {t:"Укрепляю отношения с ключевыми клиентами, повышаю лояльность",r:"I"}]},
+  {q:"Вы получили бюджет на развитие. Куда направите в первую очередь?",o:[
+    {t:"В увеличение мощности: больше людей, оборудования, производства",r:"P"},
+    {t:"В автоматизацию, ERP-систему, стандартизацию процессов",r:"A"},
+    {t:"В R&D, новый продукт или выход на новый рынок",r:"E"},
+    {t:"В обучение команды, корпоративную культуру, командообразование",r:"I"}]},
+  {q:"Два ваших ключевых руководителя открыто конфликтуют. Как поступите?",o:[
+    {t:"Развожу по задачам — пусть каждый отвечает за своё",r:"P"},
+    {t:"Устанавливаю чёткие зоны ответственности и правила взаимодействия",r:"A"},
+    {t:"Разбираюсь, какой из них прав стратегически — и принимаю сторону будущего",r:"E"},
+    {t:"Сажусь с обоими, слушаю каждого, ищу точку согласия",r:"I"}]},
+  {q:"Ваш типичный рабочий день — это в основном…",o:[
+    {t:"Решение конкретных задач, звонки клиентам, тушение пожаров",r:"P"},
+    {t:"Проверка процессов, контроль исполнения, работа с документами",r:"A"},
+    {t:"Размышления о стратегии, встречи с интересными людьми, новые идеи",r:"E"},
+    {t:"Разговоры с людьми, 1-on-1, настройка команды",r:"I"}]},
+  {q:"Что раздражает вас больше всего?",o:[
+    {t:"Когда много говорят, но мало делают",r:"P"},
+    {t:"Когда нарушают договорённости и игнорируют правила",r:"A"},
+    {t:"Когда боятся пробовать новое и цепляются за старое",r:"E"},
+    {t:"Когда люди не слышат друг друга и тянут одеяло на себя",r:"I"}]},
+  {q:"Как вы оцениваете успех квартала?",o:[
+    {t:"По выполнению плана: выручка, объёмы, KPI",r:"P"},
+    {t:"По тому, насколько гладко работали процессы",r:"A"},
+    {t:"По количеству запущенных инициатив и стратегических сдвигов",r:"E"},
+    {t:"По настроению в команде и уровню вовлечённости людей",r:"I"}]},
+  {q:"Вам предложили партнёрство с другой компанией. На что смотрите прежде всего?",o:[
+    {t:"Что конкретно это даст — клиентов, выручку, ресурсы",r:"P"},
+    {t:"Юридические риски, условия договора, структуру сделки",r:"A"},
+    {t:"Синергию и стратегические возможности, которые это открывает",r:"E"},
+    {t:"Совместимость культур и ценностей двух команд",r:"I"}]},
+  {q:"Сотрудник допустил серьёзную ошибку. Ваша первая реакция?",o:[
+    {t:"Исправить последствия как можно быстрее",r:"P"},
+    {t:"Понять, какой процесс дал сбой, и починить систему",r:"A"},
+    {t:"Разобраться, не указывает ли ошибка на более глубокую проблему",r:"E"},
+    {t:"Поговорить с человеком — важно, чтобы он не потерял мотивацию",r:"I"}]},
+  {q:"Каким вы видите идеальное совещание?",o:[
+    {t:"15 минут, конкретные вопросы, решения, разошлись работать",r:"P"},
+    {t:"Чёткая повестка, протокол, фиксация решений и ответственных",r:"A"},
+    {t:"Мозговой штурм без рамок — пусть идеи летают",r:"E"},
+    {t:"Открытая дискуссия, где каждый может высказаться",r:"I"}]},
+  {q:"Что для вас важнее при делегировании?",o:[
+    {t:"Чтобы человек довёл дело до результата в срок",r:"P"},
+    {t:"Чтобы он следовал установленному процессу и стандартам",r:"A"},
+    {t:"Чтобы он мог сам найти лучший способ решения",r:"E"},
+    {t:"Чтобы он ладил с командой и умел договариваться",r:"I"}]},
+  {q:"Компания переживает кризис. Ваш приоритет?",o:[
+    {t:"Обеспечить операционную устойчивость — выполнять обязательства",r:"P"},
+    {t:"Сократить издержки, оптимизировать, навести финансовую дисциплину",r:"A"},
+    {t:"Увидеть в кризисе возможность — перестроить бизнес-модель",r:"E"},
+    {t:"Удержать людей, поддержать боевой дух, не допустить паники",r:"I"}]},
+  {q:"Как вы относитесь к регламентам и процедурам?",o:[
+    {t:"Полезны, пока не мешают работать. Если мешают — обхожу",r:"P"},
+    {t:"Это основа. Без них — хаос",r:"A"},
+    {t:"Часто устаревают и сковывают. Нужно регулярно пересматривать",r:"E"},
+    {t:"Важны, но люди важнее. Нельзя подменять живое общение регламентами",r:"I"}]},
+  {q:"Что вы считаете главной задачей руководителя?",o:[
+    {t:"Обеспечивать результат и выполнять задачи бизнеса",r:"P"},
+    {t:"Создавать систему, которая работает без ручного управления",r:"A"},
+    {t:"Видеть будущее и вести компанию туда, где ещё никого нет",r:"E"},
+    {t:"Создавать среду, в которой люди раскрываются и растут",r:"I"}]},
+  {q:"Вам предстоит презентация перед советом директоров. О чём вы говорите?",o:[
+    {t:"О конкретных цифрах: что сделали, что в работе, прогноз",r:"P"},
+    {t:"О системе контроля, рисках и мерах по их митигации",r:"A"},
+    {t:"О стратегических возможностях и смелых идеях на горизонте",r:"E"},
+    {t:"О команде: кто вырос, как укрепили культуру",r:"I"}]}
+];
+
+// ── Shuffle ──
+function shuffle(arr,seed){const a=[...arr];let s=seed;for(let i=a.length-1;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const questions=QS.map((q,i)=>({...q,o:shuffle(q.o,i*7+31)}));
+
+// ── State ──
+let state={screen:"start",name:"",current:0,answers:[],scores:null,code:"",dominant:[],sendStatus:"",history:JSON.parse(localStorage.getItem("paei_history")||"[]")};
+
+function calcScores(ans){
+  const c={P:0,A:0,E:0,I:0};
+  ans.forEach(r=>c[r]++);
+  const t=ans.length||1;
+  return{P:Math.round(c.P/t*100),A:Math.round(c.A/t*100),E:Math.round(c.E/t*100),I:Math.round(c.I/t*100)};
+}
+function getCode(s){return["P","A","E","I"].map(r=>s[r]>=40?r:s[r]>=20?r.toLowerCase():"-").join("")}
+function getDom(s){const m=Math.max(...Object.values(s));return Object.keys(s).filter(k=>s[k]===m)}
+
+function saveHistory(entry){
+  state.history.push(entry);
+  localStorage.setItem("paei_history",JSON.stringify(state.history));
+}
+
+async function sendToSheets(data){
+  if(!SCRIPT_URL){state.sendStatus="no_url";return}
+  try{
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    state.sendStatus="ok";
+  }catch(e){state.sendStatus="err"}
+  render();
+}
+
+// ── Render helpers ──
+function h(tag,attrs,...children){
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="onclick")el.addEventListener("click",v);
+    else if(k==="disabled")el.disabled=v;
+    else if(k==="className")el.className=v;
+    else if(k==="innerHTML")el.innerHTML=v;
+    else el.setAttribute(k,v);
+  });
+  children.flat().forEach(c=>{
+    if(c==null)return;
+    el.appendChild(typeof c==="string"?document.createTextNode(c):c);
+  });
+  return el;
+}
+
+function radarSVG(scores){
+  const size=300,cx=size/2,cy=size/2,maxR=size*.38;
+  const roles=["P","A","E","I"];
+  const angles=roles.map((_,i)=>Math.PI*2*i/4-Math.PI/2);
+  const pt=(a,v)=>({x:cx+Math.cos(a)*maxR*(v/100),y:cy+Math.sin(a)*maxR*(v/100)});
+
+  let svg=`<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+  [25,50,75,100].forEach(lv=>{
+    const pts=angles.map(a=>pt(a,lv));
+    svg+=`<polygon points="${pts.map(p=>p.x+","+p.y).join(" ")}" fill="none" stroke="#E8E5E0" stroke-width="1" opacity=".5"/>`;
+  });
+  angles.forEach(a=>{const e=pt(a,100);svg+=`<line x1="${cx}" y1="${cy}" x2="${e.x}" y2="${e.y}" stroke="#E8E5E0" stroke-width="1" opacity=".4"/>`});
+  const dp=roles.map((r,i)=>pt(angles[i],scores[r]));
+  svg+=`<polygon points="${dp.map(p=>p.x+","+p.y).join(" ")}" fill="rgba(194,65,12,.12)" stroke="#C2410C" stroke-width="2.5"/>`;
+  roles.forEach((r,i)=>{
+    const ld=maxR+24,lx=cx+Math.cos(angles[i])*ld,ly=cy+Math.sin(angles[i])*ld;
+    const colors={P:"#DC2626",A:"#2563EB",E:"#7C3AED",I:"#0D9488"};
+    svg+=`<circle cx="${dp[i].x}" cy="${dp[i].y}" r="5" fill="${colors[r]}"/>`;
+    svg+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" style="font:700 15px var(--font-mono);fill:${colors[r]}">${r}</text>`;
+    svg+=`<text x="${lx}" y="${ly+16}" text-anchor="middle" dominant-baseline="central" style="font:500 10px var(--font-body);fill:#78716C">${scores[r]}%</text>`;
+  });
+  svg+=`</svg>`;
+  return svg;
+}
+
+// ── Screens ──
+function renderStart(){
+  const app=document.getElementById("app");app.innerHTML="";
+  const hero=h("div",{className:"hero"},
+    h("div",{className:"badge"},"МЕТОДОЛОГИЯ АДИЗЕСА"),
+    h("h1",null,"Диагностика управленческого стиля"),
+    h("p",null,"20 ситуационных вопросов определят ваш PAEI-профиль — баланс между производством результата, администрированием, предпринимательством и интеграцией."),
+    h("div",{className:"role-chips"},
+      ...["P","A","E","I"].map(r=>h("div",{className:"role-chip "+r},h("span",null,ROLES[r].icon),h("span",null,r),h("span",{style:"font-size:12px;opacity:.8"},ROLES[r].name)))
+    )
+  );
+  const input=h("input",{type:"text",placeholder:"Как вас зовут?"});
+  input.addEventListener("input",()=>{btn.disabled=!input.value.trim()});
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&input.value.trim()){state.name=input.value.trim();state.screen="quiz";render()}});
+  const btn=h("button",{className:"btn-primary",disabled:true,onclick:()=>{state.name=input.value.trim();state.screen="quiz";render()}},"Начать тест →");
+  const form=h("div",{className:"start-form"},h("label",null,"Имя и фамилия"),input,btn);
+  app.appendChild(hero);app.appendChild(form);
+  if(state.history.length>0){
+    app.appendChild(h("button",{className:"btn-outline",style:"width:100%;margin-top:12px",onclick:()=>{state.screen="history";render()}},"Результаты команды ("+state.history.length+")"));
+  }
+  setTimeout(()=>input.focus(),100);
+}
+
+function renderQuiz(){
+  const app=document.getElementById("app");app.innerHTML="";
+  const q=questions[state.current];
+  app.appendChild(h("div",{className:"q-header"},
+    h("span",{className:"q-counter"},(state.current+1)+" из "+questions.length),
+    h("span",{className:"q-name"},state.name)
+  ));
+  const track=h("div",{className:"progress-track"},h("div",{className:"progress-fill",style:"width:"+((state.current+1)/questions.length*100)+"%"}));
+  app.appendChild(track);
+  const area=h("div",{className:"question-area"},
+    h("h2",{className:"question-text"},q.q),
+    h("div",{className:"options"},
+      ...q.o.map((opt,i)=>h("button",{className:"option-btn",onclick:()=>{
+        area.classList.add("fade-out");
+        setTimeout(()=>{
+          state.answers.push(opt.r);
+          if(state.current+1>=questions.length){
+            state.scores=calcScores(state.answers);
+            state.code=getCode(state.scores);
+            state.dominant=getDom(state.scores);
+            const entry={name:state.name,date:new Date().toISOString(),scores:state.scores,code:state.code,dominant:state.dominant};
+            saveHistory(entry);
+            sendToSheets(entry);
+            state.screen="result";
+          }else{state.current++}
+          render();
+        },220);
+      }},
+        h("span",{className:"option-letter"},String.fromCharCode(65+i)),
+        h("span",null,opt.t)
+      ))
+    )
+  );
+  app.appendChild(area);
+}
+
+function renderResult(){
+  const app=document.getElementById("app");app.innerHTML="";
+  const s=state.scores,dom=state.dominant[0];
+  const colors={P:"var(--P)",A:"var(--A)",E:"var(--E)",I:"var(--I)"};
+  const bgs={P:"var(--P-bg)",A:"var(--A-bg)",E:"var(--E-bg)",I:"var(--I-bg)"};
+
+  app.appendChild(h("div",{className:"result-header"},
+    h("div",{className:"badge"},"РЕЗУЛЬТАТ"),
+    h("h2",null,state.name),
+    h("div",{className:"big-code",style:"background:"+bgs[dom]+";color:"+colors[dom]},state.code)
+  ));
+  app.appendChild(h("div",{className:"radar-wrap",innerHTML:radarSVG(s)}));
+
+  const grid=h("div",{className:"score-grid"});
+  ["P","A","E","I"].forEach(r=>{
+    const card=h("div",{className:"score-card",style:"border-left-color:"+colors[r]},
+      h("div",{className:"score-card-head"},h("span",{style:"font-size:20px"},ROLES[r].icon),h("span",{style:"color:"+colors[r]},s[r]+"%")),
+      h("div",{className:"role-name"},ROLES[r].name),
+      h("div",{className:"role-name-ru"},ROLES[r].ru),
+      h("p",{className:"role-desc"},ROLES[r].desc),
+      h("div",null,h("span",{className:"tag",style:"background:"+bgs[r]+";color:"+colors[r]},"✦ "+ROLES[r].str)),
+      h("div",null,h("span",{className:"tag tag-risk"},"⚠ "+ROLES[r].risk))
+    );
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+
+  app.appendChild(h("div",{className:"interp"},
+    h("h3",null,"Как читать код "+state.code),
+    h("p",null,"Заглавная буква — выраженная роль (≥40%). Строчная — присутствует, но не доминирует (20–39%). Прочерк — роль выражена слабо (<20%). Идеальный руководитель по Адизесу невозможен — важно собрать команду, которая в сумме даёт сильный код по всем четырём ролям.")
+  ));
+
+  let statusEl=null;
+  if(state.sendStatus==="ok")statusEl=h("div",{className:"send-status ok"},"✓ Результат отправлен в таблицу");
+  else if(state.sendStatus==="err")statusEl=h("div",{className:"send-status err"},"✗ Не удалось отправить — результат сохранён локально");
+  else if(state.sendStatus==="no_url")statusEl=h("div",{className:"send-status err"},"URL Google Apps Script не настроен — результат сохранён локально");
+  if(statusEl)app.appendChild(statusEl);
+
+  const row=h("div",{className:"btn-row"},
+    h("button",{className:"btn-primary",onclick:()=>{state.screen="start";state.current=0;state.answers=[];state.scores=null;state.code="";state.dominant=[];state.sendStatus="";state.name="";render()}},"Пройти ещё раз")
+  );
+  if(state.history.length>0)row.appendChild(h("button",{className:"btn-outline",onclick:()=>{state.screen="history";render()}},"Все результаты ("+state.history.length+")"));
+  app.appendChild(row);
+}
+
+function renderHistory(){
+  const app=document.getElementById("app");app.innerHTML="";
+  const colors={P:"var(--P)",A:"var(--A)",E:"var(--E)",I:"var(--I)"};
+  const bgs={P:"var(--P-bg)",A:"var(--A-bg)",E:"var(--E-bg)",I:"var(--I-bg)"};
+
+  app.appendChild(h("div",{className:"hist-header"},
+    h("h2",null,"Результаты команды"),
+    h("button",{className:"btn-outline",onclick:()=>{state.screen=state.scores?"result":"start";render()}},"← Назад")
+  ));
+
+  if(state.history.length===0){app.appendChild(h("p",{className:"empty"},"Пока нет сохранённых результатов"));return}
+
+  const list=h("div",{className:"hist-list"});
+  state.history.forEach(r=>{
+    const dom=r.dominant[0]||"P";
+    const card=h("div",{className:"hist-card"},
+      h("div",{className:"hist-top"},
+        h("div",null,h("span",{className:"hist-name"},r.name||"—"),h("span",{className:"hist-date"},new Date(r.date).toLocaleDateString("ru-RU"))),
+        h("span",{className:"hist-code",style:"background:"+bgs[dom]+";color:"+colors[dom]},r.code)
+      ),
+      h("div",{className:"mini-scores"},
+        ...["P","A","E","I"].map(role=>h("div",{className:"mini-score"},
+          h("span",{className:"letter",style:"color:"+colors[role]},role),
+          h("div",{className:"mini-bar"},h("div",{className:"mini-bar-fill",style:"width:"+r.scores[role]+"%;background:"+colors[role]})),
+          h("span",{className:"mini-pct"},r.scores[role]+"%")
+        ))
+      )
+    );
+    list.appendChild(card);
+  });
+  app.appendChild(list);
+  app.appendChild(h("button",{className:"btn-danger",onclick:()=>{state.history=[];localStorage.removeItem("paei_history");render()}},"Очистить историю"));
+}
+
+function render(){
+  if(state.screen==="start")renderStart();
+  else if(state.screen==="quiz")renderQuiz();
+  else if(state.screen==="result")renderResult();
+  else if(state.screen==="history")renderHistory();
+}
+
+render();
+</script>
+</body>
+</html>
